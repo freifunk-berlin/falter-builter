@@ -1,4 +1,7 @@
-falter-standard
+falter-more
+luci-ssl
+falter-ucode
+falter-firstboot
 
 # Save disk space
 -luci-proto-ppp
