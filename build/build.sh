@@ -316,7 +316,7 @@ EOF
             fi
 
             # build images for this device
-            make image PROFILE="$p" PACKAGES="$packages" DISABLED_SERVICES="olsrd6" FILES=embedded-files EXTRA_IMAGE_NAME="freifunk-falter-$fversion" || true
+            make image PROFILE="$p" PACKAGES="$packages" DISABLED_SERVICES="prometheus-push freifunk-policyrouting olsrd olsrd6" FILES=embedded-files EXTRA_IMAGE_NAME="freifunk-falter-$fversion" || true
         ) \
             |& tee "bin/targets/$target/faillogs/$p.log" >&2
 

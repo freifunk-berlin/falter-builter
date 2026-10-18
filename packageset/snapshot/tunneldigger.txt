@@ -2,6 +2,7 @@ falter-more
 luci-ssl
 falter-ucode
 falter-firstboot
+kmod-veth
 
 # Save disk space
 -luci-proto-ppp
