@@ -1,4 +1,12 @@
-falter-standard
+falter-more
+luci-ssl
+falter-ucode
+falter-firstboot
+falter-berlin-statistics
+falter-wizard-backend
+falter-profiles
+falter-berlin-ffuplink
+kmod-veth
 
 # Save disk space
 -luci-proto-ppp
