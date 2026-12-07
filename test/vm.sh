@@ -75,9 +75,11 @@ cat <<'EOF' >"$vmdir/vmconfig.json"
 }
 EOF
 
-# heredoc with variable interpolation
-cat <<EOF >"$vmdir/entrypoint.sh"
+# heredoc without variable interpolation
+cat <<'EOF' >"$vmdir/entrypoint.sh"
 #!/bin/bash
+
+tap=$(ip -j tuntap list | jq -r '.[0].ifname')
 
 ip tuntap add dev vmeth0 mode tap
 ip link set up vmeth0
@@ -89,12 +91,10 @@ ip link set up vmeth1
 
 brctl addbr wan
 brctl addif wan vmeth1
-brctl addif wan tap0
+brctl addif wan $tap
 ip link set up wan
-ip route del \`ip r | grep '24 dev tap0'\`
-ip route del \`ip r | grep 'default'\`
-ip route add 10.0.2.0/24 dev wan
-ip route add default via 10.0.2.2 dev wan
+ip route del $(ip r | grep 'default')
+ip r | grep 'dev '$tap | while read -r line ; do ip route del $line ; done
 
 cd /vmdir
 
@@ -173,6 +173,13 @@ EOF
 # to run tests in container: cd /vmdir/builter-test ; ./wizard-tester.py node_example.json
 cp -avx "test" "$vmdir/builter-test"
 
-podman run -it --rm --name="$host" -v "$(realpath $vmdir):/vmdir:Z" --user=root --userns=keep-id --device=/dev/kvm --device=/dev/net/tun --security-opt="label=disable" --cap-add=NET_ADMIN --cap-add=NET_RAW --network=slirp4netns:mtu=1280 -p 8022:8022 -p 8053:8053/udp -p 8080:8080 -p 8443:8443 localhost/falter-testing /vmdir/entrypoint.sh
+podman run -it --rm --name="$host" \
+  -v "$(realpath $vmdir):/vmdir:Z" \
+  --user=root --userns=keep-id --security-opt="label=disable" \
+  --device=/dev/kvm --device=/dev/net/tun --cap-add=NET_ADMIN --cap-add=NET_RAW \
+  --network=pasta \
+  -p 127.0.0.1:8022:8022/tcp -p 127.0.0.1:8053:8053/udp \
+  -p 127.0.0.1:8080:8080/tcp -p 127.0.0.1:8443:8443/tcp \
+  localhost/falter-testing /vmdir/entrypoint.sh
 
 echo "Done."
