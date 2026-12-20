@@ -1,9 +1,5 @@
 falter-more
 luci-ssl
-falter-ucode
-falter-firstboot
-falter-berlin-statistics
-falter-wizard-backend
 falter-profiles
 kmod-veth
 
